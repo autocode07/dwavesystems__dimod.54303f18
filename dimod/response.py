@@ -858,12 +858,6 @@ class Response(Iterable, Sized):
             __, num_variables = self.samples_matrix.shape
             self.variable_labels = list(range(num_variables))
 
-        try:
-            old_labels = set(mapping)
-            new_labels = set(itervalues(mapping))
-        except TypeError:
-            raise ValueError("mapping targets must be hashable objects")
-
         for v in new_labels:
             if v in self.variable_labels and v not in old_labels:
                 raise ValueError(('A variable cannot be relabeled "{}" without also relabeling '
