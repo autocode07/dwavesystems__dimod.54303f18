@@ -192,26 +192,6 @@ class Response(Iterable, Sized):
     def samples_matrix(self, mat):
         self._samples_matrix = mat
 
-    @property
-    def data_vectors(self):
-        """dict[field, :obj:`numpy.array`/list]: Per-sample data as a dict, where keys are the
-        data labels and values are each a vector of the same length as sample_matrix.
-
-        Examples:
-            This example shows the returned energies of dimod package's ExactSolver
-            reference sampler.
-
-            >>> import dimod
-            >>> response = dimod.ExactSolver().sample_ising({'a': -0.5, 'b': 1.0}, {('a', 'b'): -1})
-            >>> response.data_vectors['energy']
-            array([-1.5, -0.5, -0.5,  2.5])
-
-        """
-        if self._futures:
-            self._resolve_futures(**self._futures)
-
-        return self._data_vectors
-
     def done(self):
         """True if all loaded futures are done or if there are no futures.
 
@@ -720,27 +700,6 @@ class Response(Iterable, Sized):
         # finally update the response info
         for response in other_responses:
             self.info.update(response.info)
-
-    ###############################################################################################
-    # Transformations and Copies
-    ###############################################################################################
-
-    def copy(self):
-        """Creates a shallow copy of a response.
-
-        Examples:
-            This example copies a response.
-
-            >>> import dimod
-            >>> samples = [[0, 1], [1, 0]]
-            >>> energies = [0.0, 1.0]
-            >>> response = dimod.Response.from_matrix(samples, {'energy': energies})
-            >>> copied_response = response.copy()
-
-        """
-        return self.from_matrix(self.samples_matrix, self.data_vectors,
-                                vartype=self.vartype, info=self.info,
-                                variable_labels=self.variable_labels)
 
     @vartype_argument('vartype')
     def change_vartype(self, vartype, data_vector_offsets=None, inplace=True):
