@@ -159,8 +159,21 @@ class Response(Iterable, Sized):
         return self.samples(sorted_by='energy')
 
     def __str__(self):
-        # developer note: it would be nice if the variable labels (if present could be printed)
-        return self.samples_matrix.__str__()
+        """TODO: Implement this function"""
+        num_samples = len(self)
+        num_variables = len(self.variable_labels) if self.variable_labels is not None else self.samples_matrix.shape[1]
+    
+        # Build the basic info
+        info_parts = [f"{num_samples} samples"]
+        info_parts.append(f"{num_variables} variables")
+        info_parts.append(f"vartype={self.vartype.name}")
+    
+        # Add data vector info
+        data_keys = list(self.data_vectors.keys())
+        if data_keys:
+            info_parts.append(f"data_vectors={data_keys}")
+    
+        return f"Response({', '.join(info_parts)})"
 
     ##############################################################################################
     # Properties
